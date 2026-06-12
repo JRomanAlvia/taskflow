@@ -24,4 +24,9 @@
     <ProjectReference Include="..\..\src\TaskFlow.Infrastructure\TaskFlow.Infrastructure.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Single source of truth for the schema; linked into the test output, never duplicated. -->
+    <None Include="..\..\db\init\01-schema.sql" Link="db\01-schema.sql" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

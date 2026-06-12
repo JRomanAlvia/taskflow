@@ -2,7 +2,7 @@
 
 Current progress. The Product Owner updates this after each accepted unit of work.
 
-## Status: Phase 3 (Application) complete; next up Phase 4 (Infrastructure)
+## Status: Phase 4 (Infrastructure) in progress
 
 ## Phases
 
@@ -12,14 +12,16 @@ Current progress. The Product Owner updates this after each accepted unit of wor
 | 1 | UI design (Claude Design) → capture in `design.md` | done |
 | 2 | Domain: entities and invariants | done |
 | 3 | Application: use cases, ports, validation | done |
-| 4 | Infrastructure: Npgsql repositories, BCrypt, JWT | pending |
+| 4 | Infrastructure: Npgsql repositories, BCrypt, JWT | in progress |
 | 5 | API: Auth and Tasks controllers, middleware, CORS | pending |
 | 6 | Frontend: Angular auth flow, dashboard, task form | pending |
 | 7 | Hardening, README, seed data, demo readiness | pending |
 
 ## Active task
 
-None — Phase 3 accepted. Next: Phase 4 (Infrastructure: Npgsql repositories with Testcontainers integration tests, BCrypt hasher, JWT token service), to be decomposed and assigned.
+Phase 4 (backend-engineer), two sequential units:
+- **4.1 Npgsql repositories** — TaskRepository + UserRepository with raw parameterised SQL implementing the ports; Testcontainers integration tests against real PostgreSQL using the db/init schema. Commit: `feat: npgsql repositories with integration tests`.
+- **4.2 BCrypt + JWT** — BCrypt password hasher and JWT token service implementing IPasswordHasher/ITokenService; config-driven signing key. Commit: `feat: jwt token service and bcrypt password hashing`.
 
 ## Accepted commits
 
@@ -27,6 +29,7 @@ None — Phase 3 accepted. Next: Phase 4 (Infrastructure: Npgsql repositories wi
 - Phase 2: `feat: task and user domain entities with invariants` (36a3435) — `TaskItemStatus` enum (members match contract strings), `TaskItem`/`User` with Create/Rehydrate factories, explicit injected timestamps, `Update` matching the PUT shape; 25 new Domain tests (26/26 green). Both gates PASS; reviewer's two should-fixes (enum rename from `TaskStatus`, `nameof`) applied and fast-pass re-reviewed.
 - Hardening: `test: inspect assembly metadata without runtime loading in architecture tests` (d8f708f) — architecture tests now read AssemblyRef rows via in-box System.Reflection.Metadata (PEReader over a file stream), immune to the Windows App Control block (open-questions.md #3, resolved). Both gates PASS.
 - Phase 3.1: `feat: task CRUD use cases with validation` (9ec9fd6) — ITaskRepository port, TaskService, ValidationException/NotFoundException error model, TimeProvider clock; 17 tests. Both gates PASS.
+- Phase 4.1: `feat: npgsql repositories with integration tests` — TaskRepository/UserRepository (Npgsql 10.0.3, NpgsqlDataSource, named-parameter SQL, UPDATE/DELETE user-scoped, 23505 → ConflictException), 17 Testcontainers integration tests incl. forged-userId defense-in-depth proof (87/87 suite-wide). Both gates PASS; reviewer ruled SQLSTATE-only filtering correct over ConstraintName pinning.
 - Phase 3.2: `feat: auth use cases (register, login)` — IUserRepository/IPasswordHasher/ITokenService ports, AuthService (register with min-8 password + 409 conflict; login with generic 401 via single throw site + burn-a-Hash timing equalisation; current-user lookup), ConflictException/UnauthorizedException added to the error model; 24 tests (70/70 suite-wide). Both gates PASS; PO acked the two contract additions (IUserRepository.GetByIdAsync, password policy).
 
 ## Notes for later phases
