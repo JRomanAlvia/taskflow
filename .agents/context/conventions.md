@@ -19,9 +19,11 @@ Coding standards and ways of working that all agents follow.
 - **Error model:** Application-defined exceptions, mapped by the Web layer to status codes:
   - `ValidationException` (carries `IReadOnlyDictionary<string, string[]> Errors`, keyed by the **camelCase API field name**, e.g. `"title"`) → 400. All invalid fields are reported in a single throw.
   - `NotFoundException` (message only) → 404. Per the contract, "not owned by the caller" is deliberately indistinguishable from "missing" — repository reads/deletes are userId-scoped, so the service never knows the difference.
+  - `ConflictException` (message only) → 409. Added by unit 3.2 for username-already-taken on register.
+  - `UnauthorizedException` (message only) → 401. Added by unit 3.2 for failed login credentials. The message is generic ("Invalid username or password.") and identical for unknown-user and wrong-password, per the contract's generic-401 mandate. (Missing/empty fields on login are still a 400 `ValidationException` — emptiness is not an authentication verdict.)
   - Services validate input **before** calling Domain factories or the repository, so Domain `ArgumentException`s never leak for user input; an `ArgumentException` escaping Application is a programming error (500), not a user error.
 - **Clock:** inject the in-box abstract `TimeProvider` and call `GetUtcNow()` for timestamps (Domain takes timestamps as parameters). No custom IClock. In tests, substitute it with NSubstitute (`Substitute.For<TimeProvider>()` + stub `GetUtcNow()`); no extra package.
-- **DTO boundary:** inputs are small command records defined in Application (e.g. `TaskWriteCommand(Title, Description?, Status, DueDate?)` — shared by create and full-replace update since the contract gives them the same body). Outputs are Domain entities; the Web layer shapes JSON DTOs.
+- **DTO boundary:** inputs are small command records defined in Application (e.g. `TaskWriteCommand(Title, Description?, Status, DueDate?)` — shared by create and full-replace update since the contract gives them the same body). Exception (3.2): pre-auth operations take raw `(string username, string password)` parameters — a record wrapping two strings adds nothing (KISS). Outputs are Domain entities; the Web layer shapes JSON DTOs.
 - **Validation limits:** no max-length limits on title/description — the contract is silent and the DB columns are `text` (YAGNI). Revisit only if the contract gains limits.
 
 ## Testing

@@ -12,9 +12,11 @@ The single source of truth for the API surface, DTO shapes, and shared port inte
 
 | Verb | Route | Auth | Body / params | Returns |
 |---|---|---|---|---|
-| POST | `/api/auth/register` | Public | `{ username, password }` | 201 + user id, or 400/409 |
+| POST | `/api/auth/register` | Public | `{ username, password }` | 201 + user id, or 400/409 (see password policy below) |
 | POST | `/api/auth/login` | Public | `{ username, password }` | 200 + `{ token }`, or 401 (generic) |
 | GET | `/api/auth/me` | Protected | — | 200 + current user profile, or 401 |
+
+**Password policy (added by unit 3.2, PO-acked):** registration requires a password of **at least 8 characters** (and non-whitespace); no other composition rules (YAGNI — the seeded demo password `Demo123!` is exactly 8). Violations are a 400 validation error keyed `"password"`. **Login does not re-check the length** — a short password at login is a generic 401, never a 400, so the policy leaks nothing to attackers. Frontend mirrors the 8-char minimum on the register form only.
 
 ## Tasks API (all protected, scoped to the current user)
 
@@ -36,6 +38,9 @@ Status codes: 200/201/204 on success; 400 (validation), 401 (unauthenticated), 4
   - `Task AddAsync(TaskItem task, CancellationToken ct)`
   - `Task UpdateAsync(TaskItem task, CancellationToken ct)` — the service fetches the user-scoped entity first, so not-found is handled before this call.
   - `Task<bool> DeleteAsync(Guid id, Guid userId, CancellationToken ct)` — false = missing or not owned (maps to 404).
-- `IUserRepository` — `GetByUsernameAsync(username, ct)`, `AddAsync(user, ct)`.
-- `IPasswordHasher` — `Hash(password)`, `Verify(password, hash)`.
-- `ITokenService` — `CreateToken(user)`.
+- `IUserRepository` — concrete signatures fixed by unit 3.2:
+  - `Task<User?> GetByUsernameAsync(string username, CancellationToken ct)` — null = no such user.
+  - `Task<User?> GetByIdAsync(Guid id, CancellationToken ct)` — added by unit 3.2 (PO-acked): `/api/auth/me` needs a by-id lookup for the user resolved from the JWT.
+  - `Task AddAsync(User user, CancellationToken ct)`
+- `IPasswordHasher` — `string Hash(string password)`, `bool Verify(string password, string passwordHash)`. Synchronous by design: BCrypt is CPU-bound, so async signatures would only fake asynchrony.
+- `ITokenService` — `string CreateToken(User user)`.
