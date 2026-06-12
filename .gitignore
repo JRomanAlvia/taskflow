@@ -1,0 +1,30 @@
+# .NET build output
+bin/
+obj/
+*.user
+project.lock.json
+
+# Test results / coverage
+[Tt]est[Rr]esults/
+coverage/
+*.trx
+
+# IDEs
+.vs/
+.idea/
+*.suo
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+
+# Environment & secrets — never commit these
+.env
+*.env.local
+appsettings.*.local.json
+appsettings.Development.json
+
+# OS
+.DS_Store
+Thumbs.db
