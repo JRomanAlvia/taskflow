@@ -19,12 +19,18 @@ Current progress. The Product Owner updates this after each accepted unit of wor
 
 ## Active task
 
-Next unit (backend-engineer): harden the four architecture tests against the Windows App Control issue (open-questions.md #3) by replacing runtime `Assembly.Load` with metadata-only inspection (MetadataLoadContext), as a `test:` commit. Then Phase 3 (Application use cases + ports).
+None — next is Phase 3 (Application use cases + ports), to be decomposed and assigned.
 
 ## Accepted commits
 
 - Phase 0: `chore: scaffold solution, projects, and docker-compose` (7f4b5f9) — .NET 10 SDK 10.0.301 (global.json pins 10.0.300/latestPatch), 4 projects + 4 test projects (4 green architecture/smoke tests), postgres:17-alpine compose with verified seed (9 users / 50 tasks, BCrypt `$2b$12` hash of `Demo123!`). Both gates PASS.
-- Phase 2: `feat: task and user domain entities with invariants` — `TaskItemStatus` enum (members match contract strings), `TaskItem`/`User` with Create/Rehydrate factories, explicit injected timestamps, `Update` matching the PUT shape; 25 new Domain tests (26/26 green). Both gates PASS; reviewer's two should-fixes (enum rename from `TaskStatus`, `nameof`) applied and fast-pass re-reviewed.
+- Phase 2: `feat: task and user domain entities with invariants` (36a3435) — `TaskItemStatus` enum (members match contract strings), `TaskItem`/`User` with Create/Rehydrate factories, explicit injected timestamps, `Update` matching the PUT shape; 25 new Domain tests (26/26 green). Both gates PASS; reviewer's two should-fixes (enum rename from `TaskStatus`, `nameof`) applied and fast-pass re-reviewed.
+- Hardening: `test: inspect assembly metadata without runtime loading in architecture tests` — architecture tests now read AssemblyRef rows via in-box System.Reflection.Metadata (PEReader over a file stream), immune to the Windows App Control block (open-questions.md #3, resolved). Both gates PASS.
+
+## Notes for later phases
+
+- The Application/Infrastructure forbidden-reference architecture tests are vacuously green until those layers actually consume dependencies (the compiler emits AssemblyRef rows only for used assemblies). They gain teeth from Phase 3/4 onward — same behaviour as the old Assembly.Load version, just worth knowing.
+- Domain.Tests' allow-list uses `StartsWith("System")`; if ever revisited, tighten to `System.` + exact `System`/`netstandard`.
 
 ## Deferred review nits (fold into the next unit that touches the file)
 
