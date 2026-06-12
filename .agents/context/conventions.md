@@ -13,6 +13,17 @@ Coding standards and ways of working that all agents follow.
 - Dependencies point inward only. Application references only Domain and its own interfaces. Infrastructure and Web reference inward; nothing references Web.
 - No Entity Framework, Dapper, or Mediator. Data access is raw, parameterised Npgsql. Use cases are plain injectable services.
 
+## Application layer (precedent set by unit 3.1 — task CRUD; 3.2 and the Web layer follow it)
+
+- **Service shape:** one plain injectable service per aggregate (e.g. `TaskService`), constructor-injected ports, no Mediator. Every method on a **user-scoped resource service** takes the current `userId` (from the JWT, resolved by Web) and a `CancellationToken` as the last parameter. Pre-authentication operations (register, login) are the exception — they take no `userId`; the current-user lookup (`/api/auth/me`) takes the id resolved from the token.
+- **Error model:** Application-defined exceptions, mapped by the Web layer to status codes:
+  - `ValidationException` (carries `IReadOnlyDictionary<string, string[]> Errors`, keyed by the **camelCase API field name**, e.g. `"title"`) → 400. All invalid fields are reported in a single throw.
+  - `NotFoundException` (message only) → 404. Per the contract, "not owned by the caller" is deliberately indistinguishable from "missing" — repository reads/deletes are userId-scoped, so the service never knows the difference.
+  - Services validate input **before** calling Domain factories or the repository, so Domain `ArgumentException`s never leak for user input; an `ArgumentException` escaping Application is a programming error (500), not a user error.
+- **Clock:** inject the in-box abstract `TimeProvider` and call `GetUtcNow()` for timestamps (Domain takes timestamps as parameters). No custom IClock. In tests, substitute it with NSubstitute (`Substitute.For<TimeProvider>()` + stub `GetUtcNow()`); no extra package.
+- **DTO boundary:** inputs are small command records defined in Application (e.g. `TaskWriteCommand(Title, Description?, Status, DueDate?)` — shared by create and full-replace update since the contract gives them the same body). Outputs are Domain entities; the Web layer shapes JSON DTOs.
+- **Validation limits:** no max-length limits on title/description — the contract is silent and the DB columns are `text` (YAGNI). Revisit only if the contract gains limits.
+
 ## Testing
 
 - Test-first. Write a failing test, make it pass, refactor.

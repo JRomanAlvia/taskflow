@@ -2,7 +2,7 @@
 
 Current progress. The Product Owner updates this after each accepted unit of work.
 
-## Status: Phase 2 (Domain) complete; next: architecture-test hardening, then Phase 3 (Application)
+## Status: Phase 3 (Application) in progress
 
 ## Phases
 
@@ -11,7 +11,7 @@ Current progress. The Product Owner updates this after each accepted unit of wor
 | 0 | Foundations: solution, projects, global.json, shared memory, docker-compose + PostgreSQL | done |
 | 1 | UI design (Claude Design) → capture in `design.md` | done |
 | 2 | Domain: entities and invariants | done |
-| 3 | Application: use cases, ports, validation | pending |
+| 3 | Application: use cases, ports, validation | in progress |
 | 4 | Infrastructure: Npgsql repositories, BCrypt, JWT | pending |
 | 5 | API: Auth and Tasks controllers, middleware, CORS | pending |
 | 6 | Frontend: Angular auth flow, dashboard, task form | pending |
@@ -19,7 +19,9 @@ Current progress. The Product Owner updates this after each accepted unit of wor
 
 ## Active task
 
-None — next is Phase 3 (Application use cases + ports), to be decomposed and assigned.
+Phase 3 (backend-engineer), two sequential units:
+- **3.1 Task CRUD use cases** — `ITaskRepository` port (per contracts.md) + TaskService with create/get/list/update/delete, validation, NSubstitute tests. Establishes the layer's error model and clock handling; record both in conventions.md. Commit: `feat: task CRUD use cases with validation`.
+- **3.2 Auth use cases** — `IUserRepository`, `IPasswordHasher`, `ITokenService` ports + register/login (and current-user lookup per `/api/auth/me`), following 3.1's patterns. Commit: `feat: auth use cases (register, login)`.
 
 ## Accepted commits
 
@@ -28,6 +30,9 @@ None — next is Phase 3 (Application use cases + ports), to be decomposed and a
 - Hardening: `test: inspect assembly metadata without runtime loading in architecture tests` — architecture tests now read AssemblyRef rows via in-box System.Reflection.Metadata (PEReader over a file stream), immune to the Windows App Control block (open-questions.md #3, resolved). Both gates PASS.
 
 ## Notes for later phases
+
+- Phase 4 (Infrastructure): `ITaskRepository.UpdateAsync` is not userId-scoped by signature (service fetches scoped first) — the SQL UPDATE must still include `user_id` in the WHERE clause as defense-in-depth (quality-review note from 3.1).
+- Deferred nits from 3.1 (fold into the next unit touching the file): `TaskService.cs` status error message hardcodes the enum names — use `string.Join(", ", Enum.GetNames<TaskItemStatus>())`; `ValidationException` stores the caller's mutable dictionary (fine while single call site).
 
 - The Application/Infrastructure forbidden-reference architecture tests are vacuously green until those layers actually consume dependencies (the compiler emits AssemblyRef rows only for used assemblies). They gain teeth from Phase 3/4 onward — same behaviour as the old Assembly.Load version, just worth knowing.
 - Domain.Tests' allow-list uses `StartsWith("System")`; if ever revisited, tighten to `System.` + exact `System`/`netstandard`.

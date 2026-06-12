@@ -30,7 +30,12 @@ Status codes: 200/201/204 on success; 400 (validation), 401 (unauthenticated), 4
 
 ## Port interfaces (defined in Application, implemented in Infrastructure)
 
-- `ITaskRepository` — `GetByIdAsync(id, userId, ct)`, `ListAsync(userId, ct)`, `AddAsync(task, ct)`, `UpdateAsync(task, ct)`, `DeleteAsync(id, userId, ct)`.
+- `ITaskRepository` — concrete signatures fixed by unit 3.1 (return-type clarification only; method set unchanged):
+  - `Task<TaskItem?> GetByIdAsync(Guid id, Guid userId, CancellationToken ct)` — null = missing or not owned.
+  - `Task<IReadOnlyList<TaskItem>> ListAsync(Guid userId, CancellationToken ct)`
+  - `Task AddAsync(TaskItem task, CancellationToken ct)`
+  - `Task UpdateAsync(TaskItem task, CancellationToken ct)` — the service fetches the user-scoped entity first, so not-found is handled before this call.
+  - `Task<bool> DeleteAsync(Guid id, Guid userId, CancellationToken ct)` — false = missing or not owned (maps to 404).
 - `IUserRepository` — `GetByUsernameAsync(username, ct)`, `AddAsync(user, ct)`.
 - `IPasswordHasher` — `Hash(password)`, `Verify(password, hash)`.
 - `ITokenService` — `CreateToken(user)`.
