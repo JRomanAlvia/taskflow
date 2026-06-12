@@ -44,3 +44,9 @@ Status codes: 200/201/204 on success; 400 (validation), 401 (unauthenticated), 4
   - `Task AddAsync(User user, CancellationToken ct)`
 - `IPasswordHasher` — `string Hash(string password)`, `bool Verify(string password, string passwordHash)`. Synchronous by design: BCrypt is CPU-bound, so async signatures would only fake asynchrony.
 - `ITokenService` — `string CreateToken(User user)`.
+
+## JWT token shape (fixed by unit 4.2; Web binds and validates against this)
+
+- HS256, signing key ≥ 32 UTF-8 bytes from configuration section `Jwt` → `JwtOptions { Issuer, Audience, SigningKey, ExpiryMinutes }` (never in source).
+- Claims: `sub` = user id (Guid string), `unique_name` = username (JwtBearer default inbound mapping → `User.Identity.Name`), plus `iss`/`aud`/`exp`/`iat`/`nbf` from the injected `TimeProvider`.
+- Phase 5 note: keep JwtBearer's transitive Microsoft.IdentityModel.* aligned with 8.19.1; controllers read the user id from `sub`/`ClaimTypes.NameIdentifier`.
