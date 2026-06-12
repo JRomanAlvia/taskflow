@@ -46,3 +46,5 @@ DRY, KISS, YAGNI, SOLID. Prefer the simplest design that meets the requirement. 
 ## Secrets
 
 Never commit secrets. The JWT signing key and database connection string come from configuration / environment variables.
+
+Clarified by Phase 5 review: **clearly-labelled dev-only defaults are not secrets** — the compose Postgres dev credentials and the dev connection string in appsettings.json are acceptable in source because they are valueless outside local dev and labelled as such. Real keys never. `appsettings.Development.json` (local JWT dev key) stays gitignored/untracked; the README documents providing the key, and docker-compose injects `Jwt__SigningKey` for the packaged stack.
