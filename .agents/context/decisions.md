@@ -16,6 +16,7 @@ As a registered user, I want to manage a personal list of tasks (title, descript
 - **Auth:** JWT bearer tokens; BCrypt password hashing. No ASP.NET Core Identity EF stores.
 - **Testing:** TDD with xUnit, NSubstitute, FluentAssertions; repository integration tests via Testcontainers against real PostgreSQL.
 - **Frontend:** Angular 21 (standalone components, signals).
+- **FluentAssertions pinned to 7.x (7.2.2):** v8+ moved to a commercial (Xceed) licence; 7.x is the last Apache-2.0 line. Do not upgrade to 8 without a licensing decision.
 - **Packaging:** docker-compose for API, PostgreSQL, and frontend, with seeded data.
 - **Security baseline:** JWT, BCrypt, parameterised SQL, per-user ownership scoping, input validation, secrets via configuration, named CORS policy for the Angular origin, generic auth errors, HTTPS/HSTS. Deferred (future work): API rate limiting on auth endpoints, account lockout/MFA, refresh-token rotation, security-headers middleware.
 
@@ -28,4 +29,4 @@ As a registered user, I want to manage a personal list of tasks (title, descript
 
 ## Open / to confirm
 
-- Final palette, typography, and component set to capture from the Claude Design output into `design.md`.
+- ~~Final palette, typography, and component set to capture from the Claude Design output into `design.md`.~~ Resolved: captured in `design.md` (colours, typography, shape/spacing, core components).
