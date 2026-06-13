@@ -10,12 +10,23 @@
     <!-- Keeps JwtBearer's transitive Microsoft.IdentityModel.* aligned with the 8.19.1
          pinned in TaskFlow.Infrastructure (contracts.md, JWT token shape). -->
     <PackageReference Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="8.19.1" />
+    <!-- API explorer: built-in OpenAPI document generator (ships with the .NET 10 SDK,
+         version matched to the framework) + Scalar reference UI. Scalar 2.16.3 self-hosts
+         its JS bundle from embedded resources (no CDN for the app shell). -->
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.9" />
+    <PackageReference Include="Scalar.AspNetCore" Version="2.16.3" />
   </ItemGroup>
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Emit the XML doc file so Microsoft.AspNetCore.OpenApi ingests the controller action
+         <summary> comments into the operation summaries (Scalar shows them). Suppress only
+         CS1591 (missing XML comment on public members) so enabling docs does not force a
+         comment on every DTO/Program member under -warnaserror. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
   </PropertyGroup>
 
 </Project>

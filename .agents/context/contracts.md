@@ -60,3 +60,12 @@ Concrete JSON shapes implemented by the Web layer where the API table was silent
 - **Missing `status` in a task body** is reported as the Application's single 400 `"status"` validation error (the request DTO maps an absent status to an out-of-range enum value, deliberately indistinguishable from an invalid one).
 - **Config surface:** `ConnectionStrings:TaskFlow`; `Jwt` section (per JWT token shape above, bound lazily and fail-fast validated at startup); `Cors:AllowedOrigins` string array (dev: `http://localhost:4200`) behind a named policy, any header/method, no credentials (bearer tokens travel in headers). HSTS + HTTPS redirection apply only outside Development.
 - `appsettings.Development.json` carries a clearly-labelled dev-only JWT signing key so `dotnet run` works locally; `appsettings.json` ships an empty key and the host refuses to start without one. Production keys come from `Jwt__SigningKey` / user-secrets. NOTE (PO decision): the file is gitignored and stays untracked — a fresh clone must provide the key (README documents this in Phase 7; docker-compose will inject `Jwt__SigningKey` for the packaged stack).
+
+## API explorer (additive doc surface; no existing endpoint contract changed)
+
+Interactive OpenAPI documentation, added post-handoff for the demo (built-in `Microsoft.AspNetCore.OpenApi` + `Scalar.AspNetCore`):
+
+- **Routes:** `GET /openapi/v1.json` (the OpenAPI 3 document) and `/scalar` (the interactive Scalar UI, self-hosted bundle — renders offline). Served on the API host (in the packaged stack, the API's published port → `http://localhost:5287/scalar`).
+- **Auth in the doc:** an HTTP `Bearer`/`JWT` security scheme is declared and required document-wide; the public operations (`register`, `login`) are explicitly marked open (`security: []`, driven off `[AllowAnonymous]`/absence-of-`[Authorize]`), so the doc matches runtime. Demo flow: call `login` → copy `token` → Authorize → call the protected endpoints.
+- **Exposure:** intentionally enabled in all environments (incl. the Production container) so the demo works at one URL; a real production deployment would gate or protect these routes. Recorded as a deliberate choice.
+- The endpoint set, request/response bodies, and status codes are unchanged — these additions only describe existing behaviour and add `[ProducesResponseType]`/summary metadata.
