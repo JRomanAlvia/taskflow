@@ -74,7 +74,7 @@ public sealed class TaskService
 
         if (!Enum.IsDefined(command.Status))
         {
-            errors["status"] = ["Status must be one of: Pending, InProgress, Done."];
+            errors["status"] = [$"Status must be one of: {string.Join(", ", Enum.GetNames<TaskItemStatus>())}."];
         }
 
         if (errors.Count > 0)
