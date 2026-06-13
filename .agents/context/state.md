@@ -2,7 +2,7 @@
 
 Current progress. The Product Owner updates this after each accepted unit of work.
 
-## Status: COMPLETE — all phases done, full stack builds/tests/runs via one `docker compose up`
+## Status: COMPLETE & HANDOFF-READY — all phases done + final review and polish; full stack builds/tests/runs via one `docker compose up`
 
 ## Phases
 
@@ -19,17 +19,18 @@ Current progress. The Product Owner updates this after each accepted unit of wor
 
 ## Active task
 
-None — all seven phases accepted and committed. The full stack builds, all tests pass (135 backend + 82 frontend = 217), and one `docker compose up --build` serves the app at http://localhost:4200 with seeded demo data (user1/Demo123!).
+None — build complete, plus a final external-reviewer-readiness pass. The full stack builds (`-warnaserror`, 0 warnings), all tests pass (135 backend + 82 frontend = 217), one `docker compose up --build` serves the app at http://localhost:4200 with seeded demo data (user1/Demo123!), and CI runs build + both suites on push/PR.
+
+## Final review & handoff polish (post-Phase-7, all gated, both gates PASS)
+- Three independent final reviews (holistic code-quality, clean-slate build/test/repro verification, and a security audit): all green — "strong senior-level submission," zero Critical/High security issues, reproducible one-command demo. Findings were nits/lows only.
+- Handoff decisions (human): **keep the full AI-orchestration showcase** (agent definitions, shared memory, CLAUDE.md, docs all ship) and **keep the honest gated commit history**. Only `SETUP-AGENTS.md` (stale one-time setup) removed.
+- Applied: `docs/architecture-and-decisions.md` API project name corrected (`TaskFlow.Api`→`TaskFlow.Web`); CI workflow (`.github/workflows/ci.yml`, badge `JRomanAlvia/taskflow`); SPA security response headers in `frontend/nginx.conf` (4 enforcing + CSP Report-Only); `TaskService` status message derived from `Enum.GetNames<TaskItemStatus>()`; README npm-audit note; residual security tradeoffs recorded in `decisions.md`.
 
 ## Known non-blocking items (post-delivery backlog, none demo-affecting)
-- API container logs benign warnings: DataProtection key-persistence (x2), HTTP_PORTS/URLS override, and an intermittent `libgssapi_krb5.so.2` native probe (Npgsql Kerberos probe; falls back to password auth — login/queries succeed). Cosmetic; suppress later if desired (`libgssapi-krb5-2` in the runtime image) — out of scope.
-- Deferred code nits (fold into the next unit touching the file): `TaskService.cs` status error message hardcodes enum names (use `Enum.GetNames<TaskItemStatus>()`); `TaskFlow.sln` Any-CPU platform-mapping noise; auth-page array-order test assertion; `routeConfig.path` mode coupling.
-
-Phase 7 scope/carry-overs:
-- **Dockerise the full stack** (per [[docker-first-runtime]]): add API service (inject `Jwt__SigningKey` via env; `ConnectionStrings__TaskFlow` pointing at the `db` service; `depends_on: db: service_healthy`) and frontend service (build the Angular app, serve static, proxy/point /api at the API) to docker-compose.yml. Goal: one `docker compose up` brings up DB+API+frontend with seeded data. This is the primary demo path.
-- **README**: setup, `docker compose up`, demo creds (`user1`/`Demo123!`), architecture summary, and how the JWT signing key is provided (compose injects it; `appsettings.Development.json` is untracked so a bare `dotnet run` clone needs the key — document the user-secrets/env step).
-- **Compose nits** (deferred): parameterise `POSTGRES_DB` consistently; strengthen the `pg_isready` healthcheck (or add `start_period`) before the API's `depends_on: service_healthy`.
-- **Backend deferred nits** (fold in if touched): `TaskService.cs` status error message hardcodes enum names (use `Enum.GetNames`); `TaskFlow.sln` Any-CPU platform noise.
+- `npm audit`: 4 high-severity advisories, all esbuild-transitive **dev-tooling only** (no fix available); shipped static-asset runtime unaffected. Noted in README.
+- API container logs benign warnings: DataProtection key-persistence (x2), HTTP_PORTS/URLS override, and an intermittent `libgssapi_krb5.so.2` native probe (Npgsql Kerberos probe; falls back to password auth — login/queries succeed). Cosmetic.
+- CSP is Report-Only — promote to enforcing after a real-browser zero-violation check.
+- Remaining deferred nits (fold into the next unit touching the file): `TaskFlow.sln` Any-CPU platform-mapping noise; auth-page array-order test assertion; `routeConfig.path` mode coupling. (The `TaskService` hardcoded-enum-names nit is now FIXED.)
 - Final pass: clean one-command end-to-end demo, no console warnings.
 
 ## Accepted commits
