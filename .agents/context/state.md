@@ -22,7 +22,6 @@ Current progress. The Product Owner updates this after each accepted unit of wor
 None — all seven phases accepted and committed. The full stack builds, all tests pass (135 backend + 82 frontend = 217), and one `docker compose up --build` serves the app at http://localhost:4200 with seeded demo data (user1/Demo123!).
 
 ## Known non-blocking items (post-delivery backlog, none demo-affecting)
-- `docs/architecture-and-decisions.md` still calls the API project `TaskFlow.Api`; the real project is `TaskFlow.Web` (README is correct). Pre-existing doc drift — worth a one-line cleanup.
 - API container logs benign warnings: DataProtection key-persistence (x2), HTTP_PORTS/URLS override, and an intermittent `libgssapi_krb5.so.2` native probe (Npgsql Kerberos probe; falls back to password auth — login/queries succeed). Cosmetic; suppress later if desired (`libgssapi-krb5-2` in the runtime image) — out of scope.
 - Deferred code nits (fold into the next unit touching the file): `TaskService.cs` status error message hardcodes enum names (use `Enum.GetNames<TaskItemStatus>()`); `TaskFlow.sln` Any-CPU platform-mapping noise; auth-page array-order test assertion; `routeConfig.path` mode coupling.
 

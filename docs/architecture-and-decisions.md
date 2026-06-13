@@ -71,12 +71,12 @@ TaskFlow.sln
  │   ├─ TaskFlow.Domain/            # Entities, value objects, enums, domain exceptions
  │   ├─ TaskFlow.Application/       # Services/use cases, DTOs, validators, port interfaces
  │   ├─ TaskFlow.Infrastructure/    # Npgsql repositories, JWT token service, BCrypt hasher
- │   └─ TaskFlow.Api/               # ASP.NET Core host, controllers, DI, middleware
+ │   └─ TaskFlow.Web/               # ASP.NET Core host, controllers, DI, middleware
  ├─ tests/
  │   ├─ TaskFlow.Domain.Tests/
  │   ├─ TaskFlow.Application.Tests/
  │   ├─ TaskFlow.Infrastructure.Tests/   # Integration tests against PostgreSQL (Testcontainers)
- │   └─ TaskFlow.Api.Tests/
+ │   └─ TaskFlow.Web.Tests/
  ├─ frontend/                       # Angular 21 application
  ├─ db/                             # Schema + seed SQL scripts
  ├─ docker-compose.yml
