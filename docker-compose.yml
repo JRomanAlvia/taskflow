@@ -3,7 +3,7 @@ services:
     image: postgres:17-alpine
     container_name: taskflow-db
     environment:
-      POSTGRES_DB: taskflow
+      POSTGRES_DB: ${POSTGRES_DB:-taskflow}
       POSTGRES_USER: ${POSTGRES_USER:-taskflow}
       # Local development default only — never a production secret.
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-taskflow_dev}
@@ -13,11 +13,53 @@ services:
       - taskflow-pgdata:/var/lib/postgresql/data
       - ./db/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-taskflow} -d taskflow"]
+      # Query a seeded table so "healthy" means the init scripts (schema + seed) have
+      # run — pg_isready alone can report ready during the temporary init-phase server,
+      # before users/tasks exist, which would let the API start against an empty DB.
+      test:
+        [
+          "CMD-SHELL",
+          "psql -U ${POSTGRES_USER:-taskflow} -d ${POSTGRES_DB:-taskflow} -c 'SELECT 1 FROM users LIMIT 1' >/dev/null 2>&1",
+        ]
       interval: 5s
       timeout: 3s
       retries: 10
-      start_period: 5s
+      start_period: 10s
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: taskflow-api
+    environment:
+      # Production-with-HTTP: TLS is terminated upstream, so this service opts out of
+      # HSTS/HTTPS-redirect explicitly (see Program.cs). Any non-Development host that
+      # does NOT set TlsTerminatedUpstream enforces HSTS + redirect by default.
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      TlsTerminatedUpstream: "true"
+      ConnectionStrings__TaskFlow: "Host=db;Port=5432;Database=${POSTGRES_DB:-taskflow};Username=${POSTGRES_USER:-taskflow};Password=${POSTGRES_PASSWORD:-taskflow_dev}"
+      # Demo/dev default signing key (>= 32 UTF-8 bytes). Clearly labelled, valueless
+      # outside this local stack. Override with a real key via JWT_SIGNING_KEY for any
+      # non-demo deployment — never commit a real secret.
+      Jwt__SigningKey: ${JWT_SIGNING_KEY:-taskflow-demo-signing-key-change-me-32+bytes}
+    ports:
+      # Optional, for debugging the API directly; the demo uses the frontend origin.
+      - "5287:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: taskflow-frontend
+    ports:
+      # The demo URL: open http://localhost:4200
+      - "4200:80"
+    depends_on:
+      - api
 
 volumes:
   taskflow-pgdata:

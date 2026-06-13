@@ -29,9 +29,13 @@ var app = builder.Build();
 // makes a missing or weak signing key abort startup instead of failing the first login.
 _ = app.Services.GetRequiredService<ITokenService>();
 
-if (!app.Environment.IsDevelopment())
+// TLS is terminated upstream in the container/dev loop, which serve plain HTTP.
+// Those environments opt out explicitly; everywhere else HTTPS is enforced by default,
+// so a self-TLS production deploy (incl. Kestrel:Endpoints config) is never silently downgraded.
+var tlsTerminatedUpstream = builder.Configuration.GetValue<bool>("TlsTerminatedUpstream");
+
+if (!app.Environment.IsDevelopment() && !tlsTerminatedUpstream)
 {
-    // Containers and the dev loop terminate plain HTTP; enforce HTTPS elsewhere only.
     app.UseHsts();
     app.UseHttpsRedirection();
 }

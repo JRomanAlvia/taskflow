@@ -17,6 +17,7 @@ As a registered user, I want to manage a personal list of tasks (title, descript
 - **Testing:** TDD with xUnit, NSubstitute, FluentAssertions; repository integration tests via Testcontainers against real PostgreSQL.
 - **Frontend:** Angular 21 (standalone components, signals).
 - **FluentAssertions pinned to 7.x (7.2.2):** v8+ moved to a commercial (Xceed) licence; 7.x is the last Apache-2.0 line. Do not upgrade to 8 without a licensing decision.
+- **HTTPS enforcement opt-out (Phase 7.1):** HSTS + HTTPS redirection are enforced by default on every non-Development host; the ONLY way to disable them is the explicit config flag `TlsTerminatedUpstream=true`, which the compose `api` service sets because TLS is terminated upstream and the container serves plain HTTP on :8080. Fail-safe by design — never infer enforcement from URL strings (an earlier URL-sniffing form failed open for self-TLS deploys configured via `Kestrel:Endpoints`).
 - **Packaging:** docker-compose for API, PostgreSQL, and frontend, with seeded data.
 - **Security baseline:** JWT, BCrypt, parameterised SQL, per-user ownership scoping, input validation, secrets via configuration, named CORS policy for the Angular origin, generic auth errors, HTTPS/HSTS. Deferred (future work): API rate limiting on auth endpoints, account lockout/MFA, refresh-token rotation, security-headers middleware.
 

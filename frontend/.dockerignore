@@ -1,0 +1,16 @@
+# Keep the frontend build context lean and reproducible.
+node_modules/
+dist/
+.angular/
+
+# Local env / editor noise.
+.env
+*.env.local
+.vscode/
+.idea/
+
+# Docker artefacts and OS noise.
+Dockerfile
+.dockerignore
+.DS_Store
+Thumbs.db

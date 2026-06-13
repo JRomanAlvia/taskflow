@@ -1,0 +1,43 @@
+# TaskFlow API — multi-stage build.
+# Built from the repository root (context: .) so the whole solution is available
+# for a project-graph restore that caches well.
+
+# ---- build stage -------------------------------------------------------------
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+
+# Copy the solution and every project file first so `dotnet restore` is cached
+# independently of source changes (the restore layer is reused until a csproj/sln
+# or global.json changes).
+COPY global.json ./
+COPY TaskFlow.sln ./
+COPY src/TaskFlow.Domain/TaskFlow.Domain.csproj src/TaskFlow.Domain/
+COPY src/TaskFlow.Application/TaskFlow.Application.csproj src/TaskFlow.Application/
+COPY src/TaskFlow.Infrastructure/TaskFlow.Infrastructure.csproj src/TaskFlow.Infrastructure/
+COPY src/TaskFlow.Web/TaskFlow.Web.csproj src/TaskFlow.Web/
+
+# Restore just the Web project graph (Domain/Application/Infrastructure come with it);
+# the test projects are not needed in the image.
+RUN dotnet restore src/TaskFlow.Web/TaskFlow.Web.csproj
+
+# Now copy the rest of the source and publish.
+COPY src/ src/
+RUN dotnet publish src/TaskFlow.Web/TaskFlow.Web.csproj \
+    -c Release \
+    --no-restore \
+    -o /app/publish
+
+# ---- runtime stage -----------------------------------------------------------
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+WORKDIR /app
+COPY --from=build /app/publish ./
+
+# Plain HTTP inside the compose network; TLS is terminated upstream (nginx/ingress).
+EXPOSE 8080
+ENV ASPNETCORE_URLS=http://+:8080
+
+# The plain aspnet:10.0 tag runs as root by default (only -chiseled/distroless are
+# non-root). 8080 is non-privileged, so drop to the framework's built-in app user.
+USER $APP_UID
+
+ENTRYPOINT ["dotnet", "TaskFlow.Web.dll"]

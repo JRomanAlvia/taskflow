@@ -1,0 +1,28 @@
+# Build context exclusions for the API image (Dockerfile.api).
+# Keep the context small and reproducible — never ship build output or local secrets.
+
+**/bin/
+**/obj/
+**/*.user
+**/.vs/
+**/.idea/
+
+# Frontend artefacts are irrelevant to the API image.
+frontend/
+
+# Local-only secrets / env.
+**/appsettings.Development.json
+**/appsettings.*.local.json
+.env
+*.env.local
+
+# Git, docs, agent memory, and the compose file itself.
+.git/
+.gitignore
+.agents/
+docs/
+*.md
+
+# OS noise.
+**/.DS_Store
+**/Thumbs.db

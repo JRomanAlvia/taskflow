@@ -2,7 +2,7 @@
 
 Current progress. The Product Owner updates this after each accepted unit of work.
 
-## Status: Phase 6 (Frontend) complete; next up Phase 7 (Hardening/demo)
+## Status: Phase 7 (Hardening/demo) in progress
 
 ## Phases
 
@@ -15,11 +15,13 @@ Current progress. The Product Owner updates this after each accepted unit of wor
 | 4 | Infrastructure: Npgsql repositories, BCrypt, JWT | done |
 | 5 | API: Auth and Tasks controllers, middleware, CORS | done |
 | 6 | Frontend: Angular auth flow, dashboard, task form | done |
-| 7 | Hardening, README, seed data, demo readiness | pending |
+| 7 | Hardening, README, seed data, demo readiness | in progress |
 
 ## Active task
 
-None — Phase 6 accepted. Next: Phase 7 (hardening, README, demo readiness), to be decomposed.
+Phase 7 (backend-engineer), two sequential units:
+- **7.1 Dockerise the full stack** — API Dockerfile + frontend Dockerfile (nginx serving the SPA and proxying /api → api), compose `api` + `frontend` services wired to `db` (env-injected `Jwt__SigningKey`, connection string, `depends_on: db: service_healthy`), plus the deferred compose nits. DoD: one `docker compose up` serves a working app, login `user1`/`Demo123!` works. Commit: `chore: containerise api and frontend for one-command compose`.
+- **7.2 README + demo readiness** — README (setup, `docker compose up`, demo creds, architecture, JWT key provisioning), final clean end-to-end pass. Commit: `docs: readme, seed data, and demo credentials`.
 
 Phase 7 scope/carry-overs:
 - **Dockerise the full stack** (per [[docker-first-runtime]]): add API service (inject `Jwt__SigningKey` via env; `ConnectionStrings__TaskFlow` pointing at the `db` service; `depends_on: db: service_healthy`) and frontend service (build the Angular app, serve static, proxy/point /api at the API) to docker-compose.yml. Goal: one `docker compose up` brings up DB+API+frontend with seeded data. This is the primary demo path.
@@ -34,6 +36,7 @@ Phase 7 scope/carry-overs:
 - Phase 2: `feat: task and user domain entities with invariants` (36a3435) — `TaskItemStatus` enum (members match contract strings), `TaskItem`/`User` with Create/Rehydrate factories, explicit injected timestamps, `Update` matching the PUT shape; 25 new Domain tests (26/26 green). Both gates PASS; reviewer's two should-fixes (enum rename from `TaskStatus`, `nameof`) applied and fast-pass re-reviewed.
 - Hardening: `test: inspect assembly metadata without runtime loading in architecture tests` (d8f708f) — architecture tests now read AssemblyRef rows via in-box System.Reflection.Metadata (PEReader over a file stream), immune to the Windows App Control block (open-questions.md #3, resolved). Both gates PASS.
 - Phase 3.1: `feat: task CRUD use cases with validation` (9ec9fd6) — ITaskRepository port, TaskService, ValidationException/NotFoundException error model, TimeProvider clock; 17 tests. Both gates PASS.
+- Phase 7.1: `chore: containerise api and frontend for one-command compose` — Dockerfile.api (multi-stage sdk:10.0→aspnet:10.0, non-root, HTTP-only), frontend/Dockerfile (node:22→nginx:alpine serving the SPA + reverse-proxying /api→api:8080, same-origin so no container-path CORS), compose `api`+`frontend` wired to `db` (env-injected demo Jwt key, `depends_on: service_healthy`, seed-aware healthcheck, parameterised POSTGRES_DB). One `docker compose up` serves the app at http://localhost:4200; verified live (login user1, 12 tasks, 401, 201 InProgress write) with 9/50 fresh seed and clean teardown. Quality gate caught a fail-open HTTPS guard (URL-sniffing) → replaced with explicit `TlsTerminatedUpstream` opt-out (fails safe); both nits (non-root, dead test-csproj copies) fixed. 135 .NET tests green. Both gates PASS.
 - Phase 6.2: `feat: angular tasks dashboard and task form` — TasksApi (typed), TasksStore (signals, in-place sync from server-returned entity, error leaves list intact), compact dashboard with status colour-coding + filter chips + inline status change, modal task-form (create/edit, client + mapped-server 400 validation, Escape-to-close + focus-on-open), native confirm delete, empty/loading/error states. Status mapping single-sourced (API `InProgress` vs UI `In Progress`, verified not to leak the label into request bodies). 82 vitest tests, ng build clean at 4kB budget. Both gates PASS incl. live docker-compose CRUD smoke with zero orphans. PO trimmed gold-plated search/sort (YAGNI) before acceptance.
 - Phase 6.1: `feat: angular auth flow and route guards` — Angular 21.2 workspace under frontend/ (standalone, signals, OnPush, zoneless, vitest); AuthApi/AuthStore (localStorage token, no client JWT decode), functional auth/guest guards, Bearer+401 interceptor with end-anchored login/register exemption, single auth page (login/register tabs, confirm-password, contract error mapping). 37 vitest tests green, ng build clean. Both gates PASS incl. live proxy→API→DB smoke (login user1, generic 401, /me shape). Routes are /login /register /tasks (PO-acked). Carried nits (deferred): auth-page array-order test assertion; routeConfig.path mode coupling.
 - Phase 5: `feat: tasks and auth API endpoints` — Auth/Tasks controllers, ApplicationExceptionHandler (400/401/404/409 + opaque 500), JwtBearer 10.0.9 with IdentityModel graph aligned at 8.19.1, named CORS policy from config, lazy-bound fail-fast JwtOptions; 27 new Web tests (135/135 suite-wide). Both gates PASS; verification ran the full live e2e against the seeded DB (login user1, CRUD, cross-user 404, 409, generic 401); all six flagged contract decisions APPROVED and PO-acked.
