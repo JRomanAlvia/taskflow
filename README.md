@@ -1,3 +1,5 @@
+[![CI](https://github.com/JRomanAlvia/taskflow/actions/workflows/ci.yml/badge.svg)](https://github.com/JRomanAlvia/taskflow/actions/workflows/ci.yml)
+
 # TaskFlow
 
 TaskFlow is a small task-management application: authenticated users perform full CRUD on
@@ -160,6 +162,11 @@ cd frontend
 npm ci
 npm test
 ```
+
+> **Note on `npm audit`:** it reports a few high-severity advisories that are confined to
+> dev-only Angular build tooling (esbuild/vite transitive dependencies) with no fix currently
+> available. They affect the local build/test toolchain only — not the shipped runtime, which
+> serves pre-built static assets.
 
 ---
 
