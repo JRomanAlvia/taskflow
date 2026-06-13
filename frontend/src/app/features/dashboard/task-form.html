@@ -1,0 +1,110 @@
+<div class="dialog-backdrop" (click)="onCancel()">
+  <div class="dialog" role="dialog" aria-modal="true" [attr.aria-label]="isEdit() ? 'Edit task' : 'New task'"
+       (click)="$event.stopPropagation()">
+    <header class="dialog-head">
+      <div class="dialog-head-title">
+        <span class="dialog-icon">
+          @if (isEdit()) {
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />
+            </svg>
+          } @else {
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                 stroke-linecap="round" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+          }
+        </span>
+        <h3>{{ isEdit() ? 'Edit task' : 'New task' }}</h3>
+      </div>
+      <button type="button" class="dialog-close" aria-label="Close" (click)="onCancel()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+             stroke-linecap="round" aria-hidden="true">
+          <path d="M18 6L6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </header>
+
+    <form class="dialog-body" [formGroup]="form" (ngSubmit)="onSubmit()">
+      <div class="tf-field">
+        <label class="tf-label" for="task-title">Title <span class="req">*</span></label>
+        <input #titleInput id="task-title" class="tf-input" formControlName="title" type="text"
+               placeholder="e.g. Draft the launch announcement"
+               [class.is-invalid]="titleError() !== null" />
+        @if (titleError(); as message) {
+          <span class="tf-field-error">
+            <ng-container [ngTemplateOutlet]="errorIcon" />
+            {{ message }}
+          </span>
+        }
+      </div>
+
+      <div class="tf-field">
+        <label class="tf-label" for="task-description">Description</label>
+        <textarea id="task-description" class="tf-input tf-textarea" formControlName="description" rows="3"
+                  placeholder="Add details, links, or acceptance criteria…"
+                  [class.is-invalid]="serverError('description') !== null"></textarea>
+        @if (serverError('description'); as message) {
+          <span class="tf-field-error">
+            <ng-container [ngTemplateOutlet]="errorIcon" />
+            {{ message }}
+          </span>
+        }
+      </div>
+
+      <div class="dialog-grid">
+        <div class="tf-field">
+          <label class="tf-label" for="task-status">Status</label>
+          <div class="select-wrap">
+            <select id="task-status" class="tf-input tf-select" formControlName="status">
+              @for (status of statuses; track status.status) {
+                <option [value]="status.status">{{ status.label }}</option>
+              }
+            </select>
+            <svg class="select-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </div>
+          @if (serverError('status'); as message) {
+            <span class="tf-field-error">
+              <ng-container [ngTemplateOutlet]="errorIcon" />
+              {{ message }}
+            </span>
+          }
+        </div>
+
+        <div class="tf-field">
+          <label class="tf-label" for="task-due">Due date</label>
+          <input id="task-due" class="tf-input" formControlName="dueDate" type="date"
+                 [class.is-invalid]="serverError('dueDate') !== null" />
+          @if (serverError('dueDate'); as message) {
+            <span class="tf-field-error">
+              <ng-container [ngTemplateOutlet]="errorIcon" />
+              {{ message }}
+            </span>
+          }
+        </div>
+      </div>
+
+      <footer class="dialog-foot">
+        <button type="button" class="tf-btn-ghost" (click)="onCancel()" [disabled]="saving()">Cancel</button>
+        <button type="submit" class="tf-btn-primary" [disabled]="saving()">
+          @if (saving()) {
+            <span class="tf-spinner" aria-hidden="true"></span>
+          }
+          {{ isEdit() ? 'Save changes' : 'Create task' }}
+        </button>
+      </footer>
+    </form>
+  </div>
+</div>
+
+<ng-template #errorIcon>
+  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+       stroke-linecap="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="10" />
+    <path d="M12 8v4M12 16h.01" />
+  </svg>
+</ng-template>

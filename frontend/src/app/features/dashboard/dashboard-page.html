@@ -10,16 +10,96 @@
       <span class="top-bar-name">TaskFlow</span>
     </div>
     <div class="top-bar-spacer"></div>
-    @if (store.currentUser(); as user) {
+    @if (auth.currentUser(); as user) {
       <span class="top-bar-user">{{ user.username }}</span>
     }
     <button type="button" class="tf-btn-ghost" (click)="signOut()">Sign out</button>
   </header>
 
   <main class="dashboard-body">
-    <section class="tf-card placeholder-card">
-      <h2>Your tasks</h2>
-      <p>The tasks dashboard arrives in the next update.</p>
-    </section>
+    <div class="title-row">
+      <div>
+        <h1 class="page-title">Your tasks</h1>
+        <p class="page-sub">{{ summaryLine() }}</p>
+      </div>
+      <button type="button" class="tf-btn-primary new-task-btn" (click)="openCreate()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+             stroke-linecap="round" aria-hidden="true">
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+        New task
+      </button>
+    </div>
+
+    <div class="toolbar">
+      <div class="chips" role="group" aria-label="Filter by status">
+        @for (chip of filterChips(); track chip.key) {
+          <button type="button" class="chip" [class.active]="filter() === chip.key"
+                  (click)="setFilter(chip.key)">
+            @if (chip.statusKey) {
+              <span class="chip-dot" [class]="'tf-status--' + chip.statusKey"></span>
+            }
+            {{ chip.label }}<span class="chip-count">{{ chip.count }}</span>
+          </button>
+        }
+      </div>
+    </div>
+
+    @if (store.error(); as message) {
+      <div class="tf-banner-error list-banner" role="alert">
+        {{ message }}
+        <button type="button" class="retry" (click)="store.load()">Retry</button>
+      </div>
+    }
+
+    <div class="list-card">
+      @if (store.loading()) {
+        <div class="skeletons" aria-hidden="true">
+          @for (skeleton of skeletons; track skeleton) {
+            <div class="skeleton-row">
+              <span class="tf-skeleton skeleton-pill"></span>
+              <span class="tf-skeleton skeleton-title"></span>
+              <span class="tf-skeleton skeleton-date"></span>
+            </div>
+          }
+        </div>
+      } @else if (showEmpty()) {
+        <div class="empty">
+          <div class="empty-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+            </svg>
+          </div>
+          @if (store.isEmpty()) {
+            <h3 class="empty-title">No tasks yet</h3>
+            <p class="empty-body">Create a task to start tracking your work. It takes one click.</p>
+            <button type="button" class="tf-btn-primary empty-cta" (click)="openCreate()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                   stroke-linecap="round" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              Create your first task
+            </button>
+          } @else {
+            <h3 class="empty-title">No matching tasks</h3>
+            <p class="empty-body">No tasks match this filter. Show everything to see your other tasks.</p>
+            <button type="button" class="tf-btn-ghost empty-cta" (click)="clearFilter()">
+              Clear filter
+            </button>
+          }
+        </div>
+      } @else {
+        @for (task of visibleTasks(); track task.id) {
+          <app-task-row [task]="task" (statusChange)="onStatusChange(task, $event)"
+                        (edit)="openEdit(task)" (remove)="onDelete(task)" />
+        }
+      }
+    </div>
   </main>
 </div>
+
+@if (dialogOpen()) {
+  <app-task-form [task]="dialogTask()" [saving]="saving()"
+                 (save)="onSave($event)" (cancel)="closeDialog()" />
+}

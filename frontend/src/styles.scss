@@ -233,3 +233,37 @@ textarea::placeholder {
     transform: rotate(360deg);
   }
 }
+
+/* Shimmer loading primitive (sizes are set by the consumer). */
+.tf-skeleton {
+  border-radius: 5px;
+  background: linear-gradient(90deg, var(--surface-2) 25%, var(--border) 37%, var(--surface-2) 63%);
+  background-size: 800px 100%;
+  animation: tf-shimmer 1.3s infinite linear;
+}
+
+@keyframes tf-shimmer {
+  to {
+    background-position: -800px 0;
+  }
+}
+
+/* Status colour groups — single mapping consumed by the dashboard chips and
+   the task row via .tf-status--{key} (DRY: the status colour lives here once). */
+.tf-status--pending {
+  --status-bg: var(--pending-bg);
+  --status-fg: var(--pending-fg);
+  --status-dot: var(--pending-dot);
+}
+
+.tf-status--in-progress {
+  --status-bg: var(--prog-bg);
+  --status-fg: var(--prog-fg);
+  --status-dot: var(--prog-dot);
+}
+
+.tf-status--done {
+  --status-bg: var(--done-bg);
+  --status-fg: var(--done-fg);
+  --status-dot: var(--done-dot);
+}
