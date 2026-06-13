@@ -2,7 +2,7 @@
 
 Current progress. The Product Owner updates this after each accepted unit of work.
 
-## Status: Phase 7 (Hardening/demo) in progress
+## Status: COMPLETE — all phases done, full stack builds/tests/runs via one `docker compose up`
 
 ## Phases
 
@@ -15,13 +15,16 @@ Current progress. The Product Owner updates this after each accepted unit of wor
 | 4 | Infrastructure: Npgsql repositories, BCrypt, JWT | done |
 | 5 | API: Auth and Tasks controllers, middleware, CORS | done |
 | 6 | Frontend: Angular auth flow, dashboard, task form | done |
-| 7 | Hardening, README, seed data, demo readiness | in progress |
+| 7 | Hardening, README, seed data, demo readiness | done |
 
 ## Active task
 
-Phase 7 (backend-engineer), two sequential units:
-- **7.1 Dockerise the full stack** — API Dockerfile + frontend Dockerfile (nginx serving the SPA and proxying /api → api), compose `api` + `frontend` services wired to `db` (env-injected `Jwt__SigningKey`, connection string, `depends_on: db: service_healthy`), plus the deferred compose nits. DoD: one `docker compose up` serves a working app, login `user1`/`Demo123!` works. Commit: `chore: containerise api and frontend for one-command compose`.
-- **7.2 README + demo readiness** — README (setup, `docker compose up`, demo creds, architecture, JWT key provisioning), final clean end-to-end pass. Commit: `docs: readme, seed data, and demo credentials`.
+None — all seven phases accepted and committed. The full stack builds, all tests pass (135 backend + 82 frontend = 217), and one `docker compose up --build` serves the app at http://localhost:4200 with seeded demo data (user1/Demo123!).
+
+## Known non-blocking items (post-delivery backlog, none demo-affecting)
+- `docs/architecture-and-decisions.md` still calls the API project `TaskFlow.Api`; the real project is `TaskFlow.Web` (README is correct). Pre-existing doc drift — worth a one-line cleanup.
+- API container logs benign warnings: DataProtection key-persistence (x2), HTTP_PORTS/URLS override, and an intermittent `libgssapi_krb5.so.2` native probe (Npgsql Kerberos probe; falls back to password auth — login/queries succeed). Cosmetic; suppress later if desired (`libgssapi-krb5-2` in the runtime image) — out of scope.
+- Deferred code nits (fold into the next unit touching the file): `TaskService.cs` status error message hardcodes enum names (use `Enum.GetNames<TaskItemStatus>()`); `TaskFlow.sln` Any-CPU platform-mapping noise; auth-page array-order test assertion; `routeConfig.path` mode coupling.
 
 Phase 7 scope/carry-overs:
 - **Dockerise the full stack** (per [[docker-first-runtime]]): add API service (inject `Jwt__SigningKey` via env; `ConnectionStrings__TaskFlow` pointing at the `db` service; `depends_on: db: service_healthy`) and frontend service (build the Angular app, serve static, proxy/point /api at the API) to docker-compose.yml. Goal: one `docker compose up` brings up DB+API+frontend with seeded data. This is the primary demo path.
