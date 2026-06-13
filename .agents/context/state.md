@@ -2,7 +2,7 @@
 
 Current progress. The Product Owner updates this after each accepted unit of work.
 
-## Status: Phase 5 (API) complete; next up Phase 6 (Frontend)
+## Status: Phase 6 (Frontend) in progress
 
 ## Phases
 
@@ -14,12 +14,15 @@ Current progress. The Product Owner updates this after each accepted unit of wor
 | 3 | Application: use cases, ports, validation | done |
 | 4 | Infrastructure: Npgsql repositories, BCrypt, JWT | done |
 | 5 | API: Auth and Tasks controllers, middleware, CORS | done |
-| 6 | Frontend: Angular auth flow, dashboard, task form | pending |
+| 6 | Frontend: Angular auth flow, dashboard, task form | in progress |
 | 7 | Hardening, README, seed data, demo readiness | pending |
 
 ## Active task
 
-None — Phase 5 accepted. Next: Phase 6 (Angular frontend against design.md + contracts.md), to be decomposed and assigned to the frontend-engineer. Phase 7 carry-overs: README must document providing the JWT dev key (appsettings.Development.json is untracked); docker-compose gains the API (+`Jwt__SigningKey` env) and frontend services; compose healthcheck strengthening per deferred nits.
+Phase 6 (frontend-engineer): 6.1 accepted (committing). Next:
+- **6.2 Dashboard + task form** — TasksService (typed HTTP), compact dashboard with status colour-coding, create/edit form with inline validation, delete, empty/loading states, against the dashboard-page placeholder. Commit: `feat: angular tasks dashboard and task form`.
+
+Phase 7 carry-overs: README must document providing the JWT dev key (appsettings.Development.json is untracked); docker-compose gains the API (+`Jwt__SigningKey` env) and frontend services; compose healthcheck strengthening per deferred nits.
 
 ## Accepted commits
 
@@ -27,6 +30,7 @@ None — Phase 5 accepted. Next: Phase 6 (Angular frontend against design.md + c
 - Phase 2: `feat: task and user domain entities with invariants` (36a3435) — `TaskItemStatus` enum (members match contract strings), `TaskItem`/`User` with Create/Rehydrate factories, explicit injected timestamps, `Update` matching the PUT shape; 25 new Domain tests (26/26 green). Both gates PASS; reviewer's two should-fixes (enum rename from `TaskStatus`, `nameof`) applied and fast-pass re-reviewed.
 - Hardening: `test: inspect assembly metadata without runtime loading in architecture tests` (d8f708f) — architecture tests now read AssemblyRef rows via in-box System.Reflection.Metadata (PEReader over a file stream), immune to the Windows App Control block (open-questions.md #3, resolved). Both gates PASS.
 - Phase 3.1: `feat: task CRUD use cases with validation` (9ec9fd6) — ITaskRepository port, TaskService, ValidationException/NotFoundException error model, TimeProvider clock; 17 tests. Both gates PASS.
+- Phase 6.1: `feat: angular auth flow and route guards` — Angular 21.2 workspace under frontend/ (standalone, signals, OnPush, zoneless, vitest); AuthApi/AuthStore (localStorage token, no client JWT decode), functional auth/guest guards, Bearer+401 interceptor with end-anchored login/register exemption, single auth page (login/register tabs, confirm-password, contract error mapping). 37 vitest tests green, ng build clean. Both gates PASS incl. live proxy→API→DB smoke (login user1, generic 401, /me shape). Routes are /login /register /tasks (PO-acked). Carried nits (deferred): auth-page array-order test assertion; routeConfig.path mode coupling.
 - Phase 5: `feat: tasks and auth API endpoints` — Auth/Tasks controllers, ApplicationExceptionHandler (400/401/404/409 + opaque 500), JwtBearer 10.0.9 with IdentityModel graph aligned at 8.19.1, named CORS policy from config, lazy-bound fail-fast JwtOptions; 27 new Web tests (135/135 suite-wide). Both gates PASS; verification ran the full live e2e against the seeded DB (login user1, CRUD, cross-user 404, 409, generic 401); all six flagged contract decisions APPROVED and PO-acked.
 - Phase 4.2: `feat: jwt token service and bcrypt password hashing` — BcryptPasswordHasher (work factor 12, seed-hash compatibility pinned, malformed-hash → false, null args throw), JwtTokenService (JsonWebTokenHandler, HS256, sub/unique_name claims, fail-fast JwtOptions validation); BCrypt.Net-Next 4.2.0 (verification caught 4.2.1 owner-unlisted on nuget.org — re-pinned), Microsoft.IdentityModel.JsonWebTokens 8.19.1; 21 new tests (108/108 suite-wide). Both gates PASS after fixes.
 - Phase 4.1: `feat: npgsql repositories with integration tests` (62526b6) — TaskRepository/UserRepository (Npgsql 10.0.3, NpgsqlDataSource, named-parameter SQL, UPDATE/DELETE user-scoped, 23505 → ConflictException), 17 Testcontainers integration tests incl. forged-userId defense-in-depth proof (87/87 suite-wide). Both gates PASS; reviewer ruled SQLSTATE-only filtering correct over ConstraintName pinning.

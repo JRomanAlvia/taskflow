@@ -1,0 +1,73 @@
+/* Dashboard shell per design/TaskFlow.html (top bar); body is a 6.2 placeholder. */
+
+.dashboard {
+  min-height: 100vh;
+  background: var(--bg);
+}
+
+.top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 22px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.top-bar-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.top-bar-mark {
+  width: 27px;
+  height: 27px;
+  border-radius: 7px;
+  background: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.top-bar-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+
+.top-bar-spacer {
+  flex: 1;
+}
+
+.top-bar-user {
+  font-size: var(--fs-label);
+  color: var(--text-muted);
+}
+
+.dashboard-body {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 22px;
+}
+
+.placeholder-card {
+  padding: 22px;
+
+  h2 {
+    margin: 0 0 6px;
+    font-size: var(--fs-subheading-sm);
+    font-weight: 600;
+  }
+
+  p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: var(--fs-body);
+  }
+}

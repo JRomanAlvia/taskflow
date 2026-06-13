@@ -1,0 +1,25 @@
+<div class="dashboard">
+  <header class="top-bar">
+    <div class="top-bar-brand">
+      <span class="top-bar-mark">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--primary-fg)" stroke-width="2.4"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+      </span>
+      <span class="top-bar-name">TaskFlow</span>
+    </div>
+    <div class="top-bar-spacer"></div>
+    @if (store.currentUser(); as user) {
+      <span class="top-bar-user">{{ user.username }}</span>
+    }
+    <button type="button" class="tf-btn-ghost" (click)="signOut()">Sign out</button>
+  </header>
+
+  <main class="dashboard-body">
+    <section class="tf-card placeholder-card">
+      <h2>Your tasks</h2>
+      <p>The tasks dashboard arrives in the next update.</p>
+    </section>
+  </main>
+</div>

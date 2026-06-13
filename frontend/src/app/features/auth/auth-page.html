@@ -1,0 +1,115 @@
+<div class="auth-screen">
+  <!-- brand panel -->
+  <aside class="brand-panel">
+    <div class="brand-pattern" aria-hidden="true"></div>
+    <div class="brand-logo">
+      <span class="brand-logo-mark">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+      </span>
+      <span class="brand-logo-name">TaskFlow</span>
+    </div>
+    <div class="brand-copy">
+      <h1>Stay on top of every task.</h1>
+      <p>A calm, fast place to capture work, track status, and hit your due dates — without the clutter.</p>
+      <ul class="brand-points">
+        <li><span class="brand-dot brand-dot-done"></span>Inline editing — change a task in one click</li>
+        <li><span class="brand-dot brand-dot-pending"></span>Clear status colour-coding at a glance</li>
+        <li><span class="brand-dot brand-dot-plain"></span>Your tasks, visible to you alone</li>
+      </ul>
+    </div>
+  </aside>
+
+  <!-- form panel -->
+  <main class="form-panel">
+    <div class="form-card">
+      <div class="mobile-brand">
+        <span class="mobile-brand-mark">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--primary-fg)" stroke-width="2.4"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+        </span>
+        <span class="mobile-brand-name">TaskFlow</span>
+      </div>
+
+      <h2 class="form-heading">{{ heading }}</h2>
+      <p class="form-sub">{{ subheading }}</p>
+
+      <nav class="tabs" aria-label="Authentication mode">
+        <a routerLink="/login" class="tab" [class.active]="!isRegister">Sign in</a>
+        <a routerLink="/register" class="tab" [class.active]="isRegister">Create account</a>
+      </nav>
+
+      @if (serverError(); as message) {
+        <div class="tf-banner-error form-banner" role="alert">{{ message }}</div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+        <div class="tf-field">
+          <label class="tf-label" for="username">Username</label>
+          <input id="username" class="tf-input" formControlName="username" type="text"
+                 placeholder="alex" autocomplete="username"
+                 [class.is-invalid]="fieldError('username') !== null" />
+          @if (fieldError('username'); as message) {
+            <span class="tf-field-error">
+              <ng-container [ngTemplateOutlet]="errorIcon" />
+              {{ message }}
+            </span>
+          }
+        </div>
+
+        <div class="tf-field">
+          <label class="tf-label" for="password">Password</label>
+          <input id="password" class="tf-input" formControlName="password" type="password"
+                 placeholder="••••••••" [autocomplete]="isRegister ? 'new-password' : 'current-password'"
+                 [class.is-invalid]="fieldError('password') !== null" />
+          @if (fieldError('password'); as message) {
+            <span class="tf-field-error">
+              <ng-container [ngTemplateOutlet]="errorIcon" />
+              {{ message }}
+            </span>
+          }
+        </div>
+
+        @if (isRegister) {
+          <div class="tf-field">
+            <label class="tf-label" for="confirm">Confirm password</label>
+            <input id="confirm" class="tf-input" formControlName="confirm" type="password"
+                   placeholder="••••••••" autocomplete="new-password"
+                   [class.is-invalid]="confirmError() !== null" />
+            @if (confirmError(); as message) {
+              <span class="tf-field-error">
+                <ng-container [ngTemplateOutlet]="errorIcon" />
+                {{ message }}
+              </span>
+            }
+          </div>
+        }
+
+        <button type="submit" class="tf-btn-primary submit" [disabled]="submitting()">
+          @if (submitting()) {
+            <span class="tf-spinner" aria-hidden="true"></span>
+          }
+          {{ cta }}
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </button>
+      </form>
+
+      <p class="switch-line">{{ switchText }} <a [routerLink]="switchLink">{{ switchCta }}</a></p>
+    </div>
+  </main>
+</div>
+
+<ng-template #errorIcon>
+  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+       stroke-linecap="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="10" />
+    <path d="M12 8v4M12 16h.01" />
+  </svg>
+</ng-template>
